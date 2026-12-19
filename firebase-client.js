@@ -35,6 +35,20 @@
     configured: Boolean(app),
     currentUser: () => currentUser,
     database: () => db,
+    openOnline: async () => {
+      if (!auth || !db) return unavailable();
+      let user = auth.currentUser;
+      if (!user) {
+        user = await new Promise((resolve) => {
+          const unsubscribe = auth.onAuthStateChanged((nextUser) => {
+            unsubscribe();
+            resolve(nextUser);
+          });
+        });
+      }
+      if (!user) user = (await auth.signInAnonymously()).user;
+      return { uid: user.uid, database: db };
+    },
     signIn: async () => {
       if (!auth) return unavailable();
       const provider = new firebase.auth.GoogleAuthProvider();
