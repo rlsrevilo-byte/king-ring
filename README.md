@@ -1,7 +1,34 @@
 # King Ring
 
-Jogo King Ring hospedado publicamente.
+Jogo de recrutamento e batalha automática. O cliente continua sendo HTML/JavaScript; autenticação, sorteios, compras e configurações administrativas usam Firebase.
 
-**Jogar:** https://htmlpreview.github.io/?https://github.com/rlsrevilo-byte/king-ring/blob/main/index.html
+## Configuração obrigatória do Firebase
 
-**Arquivos:** https://github.com/rlsrevilo-byte/king-ring
+O repositório, sozinho, não contém um projeto Firebase. Para ativar login Google, salvamento remoto, funções e o painel ADM:
+
+1. Crie um projeto no [Firebase Console](https://console.firebase.google.com/) e cadastre um app Web.
+2. Em **Authentication → Sign-in method**, habilite Google. Em **Authorized domains**, inclua o domínio que hospedará o jogo.
+3. Crie o banco Firestore em modo de produção.
+4. Copie a configuração do app Web para `firebase-config.js` (`apiKey`, `authDomain`, `projectId` e `appId`). Esses valores identificam o app; nunca coloque chaves privadas ou credenciais de serviço nesse arquivo.
+5. Instale o Firebase CLI, selecione o projeto e publique:
+
+   ```sh
+   npm install --global firebase-tools
+   firebase login
+   firebase use --add
+   cd functions && npm install && cd ..
+   firebase deploy --only firestore:rules,functions,hosting
+   ```
+
+   O deploy de Cloud Functions pode exigir o plano Blaze e faturamento habilitado no projeto.
+
+## Segurança e recursos
+
+- O administrador autorizado é `rlsrevilo@gmail.com`. A autorização é conferida nas Cloud Functions e nas regras do Firestore; esconder a aba no navegador não é a proteção.
+- Jogadores leem apenas o próprio perfil. Escritas de progresso passam por funções autenticadas; sorteios usam pesos do catálogo no servidor.
+- Para impedir que uma partida simulada no navegador aumente o saldo ou as eliminações sem validação do servidor, contas Google recebem uma recompensa fixa de participação, limitada a uma por 30 segundos. Como o combate é calculado no navegador, eliminações de contas Google ainda não são contabilizadas no ranking. O matchmaking continua local/BOT.
+- O documento público `game/public` guarda personagens, preços, chances, cenários e configurações. Somente a conta administradora pode alterá-lo.
+- O painel ADM oferece editor de cenários pixel art (lápis, borracha, preenchimento, desfazer/refazer, zoom e gravação), edição/criação de personagens, raridades, sorteios, loja e configurações da arena.
+- Configure o Firebase antes de usar login/ADM. Sem ele, o jogo permanece jogável como convidado e salva apenas no navegador.
+
+**Repositório:** https://github.com/rlsrevilo-byte/king-ring

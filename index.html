@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>King Ring</title>
-<meta name="claude:search" content="King Ring é um jogo de recrutamento e batalha automática 1v1 com Noobs do Roblox: gire o RNG, compre unidades, treine no dojo e lute no Coliseu. Parecido com auto battlers e gacha de lutadores. Visual de ringue com cordas vermelhas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -57,29 +56,36 @@ nav button.on{color:var(--ac);background:var(--bg)}
 #iv{display:none;position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;width:min(92vw,380px);background:linear-gradient(135deg,#2a1b6e,#e63946);color:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 10px 40px #000a;animation:dn .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes dn{from{top:-220px;opacity:0}}
 #iv .sw{font-size:44px;animation:sp 1s infinite}@keyframes sp{50%{transform:scale(1.25) rotate(12deg)}}
+.adm{max-width:980px;margin:0 auto}.adm-tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0 12px}.adm-tabs button{flex:0 0 auto;width:auto}.adm-panel{background:var(--card);border:2px solid var(--ln);border-radius:12px;padding:14px;margin:8px 0}.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.adm-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px}.adm input,.adm select,.adm textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--ln);border-radius:7px;background:var(--bg);color:var(--tx)}.adm-check{display:flex;align-items:center;gap:8px}.adm-check input{width:auto}.pixel-wrap{overflow:auto;max-width:100%;touch-action:none}.pixel-canvas{width:320px;max-width:none;height:320px;image-rendering:pixelated;touch-action:none}.swatches{display:flex;flex-wrap:wrap;gap:6px}.swatch{width:32px;height:32px;padding:0;border:2px solid var(--ln)}.adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.adm-row button{width:auto}.adm-table{width:100%;border-collapse:collapse}.adm-table th,.adm-table td{padding:8px;border-bottom:1px solid var(--ln);text-align:left}.adm-table input{min-width:80px}.adm-danger{background:#9e2430}.adm-stat{font-size:22px;font-weight:800;color:var(--ac)}@media(max-width:520px){.adm-panel{padding:10px}.adm-table{font-size:12px}}
 @media (max-width:480px){nav button{font-size:10px;padding:14px 2px}}
 </style>
 </head>
 <body>
-<header><b>KING RING</b><span id="hud"></span><button class="alt" style="width:auto;margin:0;padding:6px 12px" onclick="tutStart()" aria-label="Tutorial">?</button></header>
+<header><b>KING RING</b><span id="hud"></span><button id="authButton" class="alt" style="width:auto;margin:0;padding:6px 10px" onclick="login()">Entrar</button><button class="alt" style="width:auto;margin:0;padding:6px 12px" onclick="tutStart()" aria-label="Tutorial">?</button></header>
 <main id="v"></main>
 <nav id="nav"></nav>
 <div id="toast"></div>
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="firebase-client.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const C={
-boxer:{n:'Boxer',hp:120,atk:14,spd:70,rng:30,pr:300,w:40,r:'Comum',d:'Agressivo, sempre de cara fechada. Irmão da Tsurina.'},
-jank:{n:'Jank Tank',hp:200,atk:9,spd:50,rng:30,pr:300,w:39.5,r:'Comum',d:'Confiante e cheio de pose. Aguenta muita pancada.'},
-tsu:{n:'Tsurina',hp:90,atk:8,spd:60,rng:120,pr:700,w:15,r:'Incomum',d:'Estudante com ataque em área. Nunca acerta o Boxer, aliado ou rival.'},
-funcho:{n:'Funcho',hp:110,atk:5,spd:55,rng:30,pr:1200,w:4.5,r:'Raro',d:'Suporte que cura. Nv 5, 7 e 10: plantas carnívoras. Nv 10: Espada de São Jorge.'},
-garry:{n:'Garry',hp:260,atk:20,spd:75,rng:30,pr:0,w:1,r:'Lendário',d:'Meio monstro. A equipe só chega perto dele quando há inimigo. Vira monstro com pouca vida.'}};
+let C={
+boxer:{n:'Boxer',shopName:'Boxer',hp:120,atk:14,spd:70,rng:30,def:0,cooldown:1,skill:'base',price:300,shop:false,gacha:true,color:'#c0392b',pr:300,w:40,r:'Comum',rarity:'Comum',d:'Agressivo, sempre de cara fechada. Irmão da Tsurina.'},
+jank:{n:'Jank Tank',shopName:'Jank Tank',hp:200,atk:9,spd:50,rng:30,def:0,cooldown:1,skill:'base',price:300,shop:false,gacha:true,color:'#6b7280',pr:300,w:39.5,r:'Comum',rarity:'Comum',d:'Confiante e cheio de pose. Aguenta muita pancada.'},
+tsu:{n:'Tsurina',shopName:'Tsurina',hp:90,atk:8,spd:60,rng:120,def:0,cooldown:1,skill:'area',price:700,shop:false,gacha:true,color:'#f4f4f8',pr:700,w:15,r:'Incomum',rarity:'Incomum',d:'Estudante com ataque em área. Nunca acerta o Boxer, aliado ou rival.'},
+funcho:{n:'Funcho',shopName:'Funcho',hp:110,atk:5,spd:55,rng:30,def:0,cooldown:1.6,skill:'heal',price:1200,shop:false,gacha:true,color:'#3f8f4a',pr:1200,w:4.5,r:'Raro',rarity:'Raro',d:'Suporte que cura. Nv 5, 7 e 10: plantas carnívoras. Nv 10: Espada de São Jorge.'},
+garry:{n:'Garry',shopName:'Garry',hp:260,atk:20,spd:75,rng:30,def:0,cooldown:1,skill:'transform',price:5000,shop:false,gacha:true,color:'#5b6a9a',pr:0,w:1,r:'Lendário',rarity:'Lendário',d:'Meio monstro. A equipe só chega perto dele quando há inimigo. Vira monstro com pouca vida.'}};
 const RC={Comum:'#8a8a8a',Incomum:'#2e9e4a',Raro:'#3a7bd5',Lendário:'#c98f00'};
-const ids=Object.keys(C),$=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+let ids=Object.keys(C);const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const mult=l=>1+.12*(l-1),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const RK=[['Bronze',0],['Ouro',25],['Diamante',75],['Platina',150]];
 let S={m:500,own:{boxer:1,jank:1},lv:{boxer:1,jank:1},team:['boxer','jank'],pts:0};
 try{const s=JSON.parse(localStorage.getItem('kr1'));if(s&&s.own)S=s}catch(e){}S.k=S.k||0;S.sk=S.sk||{};
-const save=()=>{try{localStorage.setItem('kr1',JSON.stringify(S))}catch(e){}cloud()};
+const save=()=>{try{localStorage.setItem(UID?'kr1-'+UID:'kr1',JSON.stringify(S))}catch(e){}cloud()};
 const rank=()=>{let r='Bronze';for(const k of RK)if(S.k>=k[1])r=k[0];return r};
 function toast(t){const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
 function updHud(){$('#hud').textContent='R$ '+S.m+' | '+rank()+' '+S.k+' elim.'}
@@ -88,7 +94,7 @@ function updHud(){$('#hud').textContent='R$ '+S.m+' | '+rank()+' '+S.k+' elim.'}
 function noob(g,x,y,id,o){
  o=o||{};const f=o.form||1,sc=(o.s||1)*(f==2?1.2:1);g.save();g.translate(x,y);g.scale(sc,sc);
  const Y='#f5cd30',M='#3b2a4a',D='#1d1326',mon=id=='garry'&&f==2;
- const tc={boxer:'#c0392b',jank:'#6b7280',tsu:'#f4f4f8',funcho:'#3f8f4a',garry:'#5b6a9a'}[id],lg=id=='tsu'?Y:'#2e8b57';
+ const tc=C[id]?.color||({boxer:'#c0392b',jank:'#6b7280',tsu:'#f4f4f8',funcho:'#3f8f4a',garry:'#5b6a9a'}[id]||'#7b61a8'),lg=id=='tsu'?Y:'#2e8b57';
  const R=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
  const ln=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
  const tri=(a,b,c,d,e,h)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.lineTo(e,h);g.fill()};
@@ -118,25 +124,29 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rankOf=p=>{let r='Bronze';for(const k of RK)if(p>=k[1])r=k[0];return r};
 const nick=()=>((S.nick||UNAME)+'').slice(0,16)||'Jogador';
 const shuf=a=>a.slice().sort(()=>Math.random()-.5);
-const wpick=()=>{let r=Math.random()*100,w=ids[0];for(const i of ids){if(r<C[i].w){w=i;break}r-=C[i].w}return w};
+const wpick=()=>{const pool=ids.filter(i=>C[i].gacha!==false&&C[i].w>0);let r=Math.random()*pool.reduce((a,i)=>a+C[i].w,0),w=pool[pool.length-1];for(const i of pool){r-=C[i].w;if(r<0){w=i;break}}return w};
 const P=o=>{if(RM)try{RM.presence(o)}catch(e){}};
-const T={col:['Coliseu',vCol],team:['Equipe',vTeam],rng:['RNG',vRng],sk:['Skins',vSk],rk:['Ranking',vRk]};
+const T={col:['Coliseu',vCol],team:['Equipe',vTeam],rng:['RNG',vRng],shop:['Loja',vShop],sk:['Skins',vSk],rk:['Ranking',vRk]};
 function modal(h){let m=$('#md');if(!m){m=document.createElement('div');m.id='md';document.body.appendChild(m)}m.innerHTML=h?'<div class="mb">'+h+'</div>':'';m.style.display=h?'flex':'none'}
-function go(t){if(spinning)return;if(CS=='fight'&&t!='col')return toast('Termine ou desista da partida');tab=t;render();tutHit('tab:'+t)}
-function render(){updHud();pvStop();$('#nav').innerHTML=Object.keys(T).map(k=>`<button id="n-${k}" class="${k==tab?'on':''}" onclick="go('${k}')">${T[k][0]}</button>`).join('');T[tab][1]()}
+function go(t){if(spinning)return;if(t=='admin'&&!window.KR_ADMIN?.isAdmin())return toast('Acesso reservado ao administrador');if(CS=='fight'&&t!='col')return toast('Termine ou desista da partida');tab=t;render();tutHit('tab:'+t)}
+function render(){updHud();pvStop();$('#nav').innerHTML=Object.keys(T).filter(k=>k!='admin'||window.KR_ADMIN?.isAdmin()).map(k=>`<button id="n-${k}" class="${k==tab?'on':''}" onclick="go('${k}')">${T[k][0]}</button>`).join('');if(tab=='admin'&&!window.KR_ADMIN?.isAdmin())tab='col';T[tab][1]()}
 
 // ---------- RNG ----------
-function vRng(){$('#v').innerHTML=`<h2>Recrutamento RNG</h2><div class="slot"><img id="si" class="sil" alt="" src="${img('boxer')}"><div id="sn">???</div></div><button class="big" id="sp" onclick="spin()">Girar por R$ 100</button><p class="mut">Chances: Comum 79,5%, Incomum 15%, Raro 4,5%, Lendário 1%. Repetido devolve R$ 50.</p>`}
-function spin(){if(spinning)return;if(S.m<100)return toast('Dinheiro insuficiente');S.m-=100;spinning=1;updHud();$('#si').className='sil';
+function vRng(){const pool=ids.filter(i=>C[i].gacha!==false&&C[i].w>0),total=pool.reduce((a,i)=>a+C[i].w,0),price=window.KR_GAME_CONFIG?.settings?.gachaPrice??100;
+ $('#v').innerHTML=`<h2>Recrutamento RNG</h2><div class="slot"><img id="si" class="sil" alt="" src="${img(pool[0]||ids[0])}"><div id="sn">???</div></div><button class="big" id="sp" onclick="spin()">Girar por R$ ${price}</button><p class="mut">Chance por personagem: ${pool.map(i=>`${esc(C[i].n)} ${((C[i].w/total)*100).toFixed(2)}%`).join(' · ')}. Repetido devolve R$ 50.</p>`}
+function vShop(){const stock=ids.filter(i=>C[i].shop);$('#v').innerHTML=`<h2>Loja</h2><p class="mut">Personagens comprados ficam salvos na sua conta Google.</p><div class="grid">${stock.length?stock.map(i=>{const c=C[i],owned=!!S.own[i];return `<div class="card"><img alt="" src="${img(i)}"><b>${esc(c.shopName||c.n)}</b><small>${esc(c.rarity||c.r)} · ${esc(c.d)}</small><button ${owned?'disabled':''} onclick="buyCharacter('${i}')">${owned?'Já adquirido':'Comprar R$ '+c.price}</button></div>`}).join(''):'<p class="mut">A loja está vazia no momento.</p>'}</div>`}
+async function buyCharacter(id){const c=C[id];if(!c||!c.shop)return toast('Esse personagem não está na loja');if(S.own[id])return toast('Você já possui esse personagem');if(S.m<c.price)return toast('Dinheiro insuficiente');
+ try{if(UID)S=await window.krFirebase.buyCharacter(id);else{S.m-=c.price;S.own[id]=1;S.lv[id]=1}save();toast(c.n+' adquirido!');render()}catch(e){toast(e.message||'Não foi possível comprar o personagem')}}
+async function spin(){if(spinning)return;const price=window.KR_GAME_CONFIG?.settings?.gachaPrice??100;if(S.m<price)return toast('Dinheiro insuficiente');S.m-=price;spinning=1;updHud();$('#si').className='sil';
  const iv=setInterval(()=>{$('#si').src=img(pick(ids));$('#sn').textContent='???'},90);
- setTimeout(()=>{clearInterval(iv);const w=wpick(),dup=S.own[w];if(dup)S.m+=50;else{S.own[w]=1;S.lv[w]=1}save();spinning=0;$('#si').className='';$('#si').src=img(w);
+ setTimeout(async()=>{clearInterval(iv);let w,dup;try{if(UID){const result=await window.krFirebase.spin();S=result.player;w=result.id;dup=result.duplicate}else{const pool=ids.filter(id=>C[id].gacha!==false&&C[id].w>0);let r=Math.random()*pool.reduce((a,id)=>a+C[id].w,0);w=pool[pool.length-1];for(const id of pool){r-=C[id].w;if(r<0){w=id;break}}dup=S.own[w];if(dup)S.m+=50;else{S.own[w]=1;S.lv[w]=1}}}catch(e){S.m+=price;toast(e.message||'Não foi possível sortear agora');spinning=0;updHud();return}save();spinning=0;$('#si').className='';$('#si').src=img(w);
   $('#sn').innerHTML=`<span style="color:${RC[C[w].r]}">${C[w].r}</span><br>${C[w].n}`+(dup?'<br><small>Repetido: +R$ 50</small>':'<br><small>Novo personagem!</small>');updHud();tutHit('spun')},1500)}
 
 // ---------- equipe e dojo ----------
 function vTeam(){$('#v').innerHTML=`<h2>Equipe e Dojo</h2><p class="mut">Escolha até 6 para o Coliseu (${S.team.length}/6) e treine (máximo Nv 10). Quem você ainda não tem aparece em silhueta.</p><div class="grid">`+ids.map(i=>{const c=C[i];if(!S.own[i])return `<div class="card"><img class="sil" alt="" src="${img(i)}"><b>???</b><small>Bloqueado</small><p>Gire no RNG para revelar.</p></div>`;
  const l=S.lv[i],t=S.team.includes(i);return `<div class="card ${t?'sel':''}"><img alt="" src="${img(i)}"><b>${c.n} Nv ${l}</b><small>Vida ${Math.round(c.hp*mult(l))}, ataque ${Math.round(c.atk*mult(l))}</small><p>${c.d}</p><button class="tgb${t?'':' add'}" onclick="tog('${i}')">${t?'Tirar da equipe':'Pôr na equipe'}</button>${l<10?`<button class="alt" onclick="train('${i}')">Treinar R$ ${100*l}</button>`:'<small>Nível máximo</small>'}</div>`}).join('')+'</div>'}
 function tog(i){const k=S.team.indexOf(i);if(k>=0){if(S.team.length==1)return toast('A equipe precisa de ao menos 1');S.team.splice(k,1)}else{if(S.team.length>=6)return toast('Máximo de 6 na equipe');S.team.push(i)}save();render();tutHit('tog')}
-function train(i){const p=100*S.lv[i];if(S.m<p)return toast('Dinheiro insuficiente');S.m-=p;S.lv[i]++;save();const l=S.lv[i];toast(C[i].n+' chegou ao Nv '+l+(i=='funcho'&&[5,7,10].includes(l)?' e ganhou habilidade!':''));render()}
+async function train(i){const p=100*S.lv[i];if(S.m<p)return toast('Dinheiro insuficiente');try{if(UID){S=await window.krFirebase.train(i)}else{S.m-=p;S.lv[i]++}}catch(e){return toast(e.message||'Não foi possível treinar agora')}save();const l=S.lv[i];toast(C[i].n+' chegou ao Nv '+l+(i=='funcho'&&[5,7,10].includes(l)?' e ganhou habilidade!':''));render()}
 
 // ---------- skins ----------
 function vSk(){const un=ids.filter(i=>S.own[i]);if(!un.includes(PU))PU=un[0];const sks=Object.keys(SK).filter(k=>k=='base'||S.k>=SK[k].k);if(!sks.includes(PS))PS='base';
@@ -157,16 +167,19 @@ function armor(gp,u,sk){const s=SK[sk],pl=sk=='plat',tx=pl?cosmic():null;
  if(pl){const o=new THREE.Group();for(let i=0;i<4;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshBasicMaterial({color:i%2?0xffffff:0xffe27a})),a=i*Math.PI/2;q.position.set(Math.cos(a)*1.6,2.2+i*.4,Math.sin(a)*1.6);o.add(q)}gp.add(o);gp.orb=o}}
 
 // ---------- conta e ranking ----------
-function cloud(){if(!DB)return;clearTimeout(ct);ct=setTimeout(()=>{try{DB.doc('data/users/'+UID+'/game/save').set({s:JSON.stringify(S)}).catch(()=>{});DB.doc('teams/'+UID).set({name:nick(),k:S.k,t:Date.now()}).catch(()=>{})}catch(e){}},1500)}
-async function login(){if(!window.claude)return toast('O login só funciona na página publicada');
- try{const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return toast('Login indisponível para você. Jogando como convidado.');
-  UID=await u.id();const p=await u.profiles([UID]);UNAME=((p[UID]&&p[UID].name)||'Jogador').slice(0,24);DB=d;
-  const sn=await DB.doc('data/users/'+UID+'/game/save').get();
-  if(sn.exists){try{const s=JSON.parse(sn.data().s);if(s&&s.own){S=s;S.k=S.k||0;S.sk=S.sk||{}}}catch(e){}}
-  save();toast('Bem-vindo, '+UNAME+'!');render()}catch(e){toast('Não consegui entrar agora.')}}
+function cloud(){if(!UID||!window.krFirebase?.configured)return;clearTimeout(ct);ct=setTimeout(()=>window.krFirebase.savePlayerProfile(S).catch(e=>{console.error('Falha ao salvar perfil',e);toast('Não foi possível salvar seu perfil')}),500)}
+async function login(){if(UID){try{await window.krFirebase.signOut()}catch(e){toast(e.message||'Não foi possível sair')}return}
+ try{await window.krFirebase.signIn()}catch(e){toast(e.message||'Não foi possível entrar com Google')}}
+async function loadGameConfig(){if(!window.krFirebase?.configured)return;try{const config=await window.krFirebase.getGameConfig();if(config&&config.characters){C=config.characters;ids=Object.keys(C);window.KR_GAME_CONFIG=config;render()}}catch(e){console.error('Falha ao carregar configuração do jogo',e);toast('Não foi possível carregar as configurações do jogo')}}
+async function onGoogleAuth(e){const user=e.detail,button=$('#authButton');if(!user){UID=null;UNAME='Convidado';DB=null;try{const guest=JSON.parse(localStorage.getItem('kr1'));if(guest&&guest.own)S=guest}catch(error){console.error('Falha ao restaurar perfil local',error)}if(button)button.textContent='Entrar';render();return}
+ UID=user.uid;UNAME=(user.displayName||user.email||'Jogador').slice(0,24);DB=window.krFirebase.database();
+ try{await loadGameConfig();S=await window.krFirebase.loadPlayer();S.k=S.k||0;S.sk=S.sk||{};S.own=Object.fromEntries(Object.entries(S.own||{}).filter(([id])=>ids.includes(id)));S.lv=Object.fromEntries(Object.entries(S.lv||{}).filter(([id])=>ids.includes(id)));S.team=(S.team||[]).filter(id=>ids.includes(id)&&S.own[id]).slice(0,6);if(!S.team.length)S.team=Object.keys(S.own).slice(0,2);S.sk=Object.fromEntries(Object.entries(S.sk).filter(([id,skin])=>ids.includes(id)&&['base','bronze','gold','diamond','plat'].includes(skin)));save();toast('Bem-vindo, '+UNAME+'!')}catch(error){console.error('Falha ao carregar perfil',error);toast(error.message||'Não foi possível carregar seu perfil')}
+ if(button)button.textContent='Sair';render()}
+document.addEventListener('kr-auth',onGoogleAuth);
+if(window.krFirebase?.currentUser())onGoogleAuth({detail:window.krFirebase.currentUser()});
 async function vRk(){const v=$('#v');v.innerHTML=`<h2>Ranking</h2><p>Você: <b>${esc(nick())}</b>, ${S.k} eliminações (${rank()})</p><div id="lb" class="mut">Carregando...</div>`+(DB?'':'<button class="big" onclick="login()">Entrar para aparecer no ranking</button>');
  if(!DB){$('#lb').textContent='O ranking mostra só jogadores logados. Cada unidade derrotada vale 1 ponto.';return}
- try{const q=await DB.collection('teams').orderBy('k','desc').limit(30).get();if(tab!='rk')return;const rows=q.docs.map(d=>({id:d.id,x:d.data()}));
+ try{const q=await DB.collection('leaderboard').orderBy('k','desc').limit(30).get();if(tab!='rk')return;const rows=q.docs.map(d=>({id:d.id,x:d.data()}));
   $('#lb').innerHTML=rows.length?'<ol class="rk">'+rows.map(r=>{const k=Math.max(0,+r.x.k||0);return `<li class="${r.id==UID?'me':''}"><b>${esc(String(r.x.name||'Jogador').slice(0,16))}</b><span>${k} elim. | ${rankOf(k)}${k>=150?' | Veterano':''}</span></li>`}).join('')+'</ol>':'Ninguém no ranking ainda.'}
  catch(e){const l=$('#lb');if(l)l.textContent='Não foi possível carregar o ranking agora.'}}
 
@@ -176,7 +189,7 @@ function vCol(){const v=$('#v');
  if(CS=='end'){const r=M.res;v.innerHTML=`<h2>${r=='win'?'Vitória!':r=='lose'?'Derrota':'Empate'}</h2><p>Rounds: <b>${M.w[0]} x ${M.w[1]}</b>. Eliminações na partida: <b>${M.k[0]}</b>.</p><p>Recompensa: <b>R$ ${M.rw}</b></p><p>Total: <b>${S.k}</b> eliminações, rank <b>${rank()}</b></p><button class="big" onclick="toMenu()">Voltar ao Coliseu</button>${NET?'<button class="alt" onclick="rematch()">Revanche</button>':''}`;return}
  if(CS=='search'){v.innerHTML=`<h2>Procurando jogador...</h2><p class="mut">Buscando alguém realmente online. Se ninguém aparecer em poucos segundos, um BOT entra no lugar.</p><button class="alt" onclick="cancelS()">Cancelar</button>`;return}
  if(CS=='fr'){v.innerHTML=`<h2>Amistoso 1v1</h2><div id="frl"></div><button class="alt" onclick="cancelF()">Voltar</button>`;frList();return}
- v.innerHTML=`<h2>Coliseu</h2><p>Rank <b>${rank()}</b>, <b>${S.k}</b> eliminações</p><p>Apelido: <input id="nk" maxlength="16" placeholder="${esc(UNAME)}" value="${esc(S.nick||'')}" oninput="S.nick=this.value.slice(0,16)" style="font:inherit;padding:6px;border-radius:6px;border:2px solid var(--ln);background:var(--card);color:var(--tx)"></p><p class="mut" id="cnt"></p><button class="big" id="bn" onclick="normal()">Partida normal</button><button class="big" id="bf" onclick="friendly()">Amistoso 1v1</button><p class="mut">Cada partida tem 2 rounds (3 se empatar). Equipe: ${S.team.length} unidade(s).</p>`;paintN()}
+ v.innerHTML=`<h2>Coliseu</h2><p>Rank <b>${rank()}</b>, <b>${S.k}</b> eliminações</p><p>Apelido: <input id="nk" maxlength="16" placeholder="${esc(UNAME)}" value="${esc(S.nick||'')}" onchange="S.nick=this.value.slice(0,16);save()" oninput="S.nick=this.value.slice(0,16)" style="font:inherit;padding:6px;border-radius:6px;border:2px solid var(--ln);background:var(--card);color:var(--tx)"></p><p class="mut" id="cnt"></p><button class="big" id="bn" onclick="normal()">Partida normal</button><button class="big" id="bf" onclick="friendly()">Amistoso 1v1</button><p class="mut">Cada partida tem 2 rounds (3 se empatar). Equipe: ${S.team.length} unidade(s).</p>`;paintN()}
 function paintN(){const c=$('#cnt'),f=$('#bf');if(!c)return;if(!RM){c.textContent='Jogadores online indisponíveis aqui: a partida normal usa BOT.';if(f)f.disabled=true;return}
  c.textContent=RM.peers().filter(p=>p.kind=='viewer'&&!p.isMe&&p.presence&&p.presence.kr).length+' outro(s) jogador(es) online agora.'}
 function toMenu(){if(NET)return netOut();M=B=null;CS='idle';render()}
@@ -197,7 +210,7 @@ function normal(){if(!S.team.length)return toast('Monte sua equipe');
 function botMatch(){clearTimeout(bt);NET=null;MS='idle';newMatch({name:'BOT '+Math.floor(rnd(100,999)),bot:1})}
 
 // ---------- online: presença e pareamento ----------
-async function initRoom(){if(!window.claude)return;try{RM=await claude.use('room');if(!RM)return;RM.onPeers(onP);await RM.presence({kr:1,st:'idle',nm:nick()});setInterval(netTick,1000)}catch(e){RM=null}}
+async function initRoom(){RM=null}
 function startNet(o,mp){clearTimeout(bt);NET={peer:o.peer,role:mp.peer<o.peer?1:2,mn:0,gt:0,myrm:0};MS='in';FM=0;FR=0;P({st:'in',ito:null,inn:null});newMatch({name:String(o.presence.nm||'Rival').slice(0,16)})}
 function onP(){if(!RM)return;const ps=RM.peers(),mp=ps.find(p=>p.isMe&&p.sameTab);if(!mp)return;
  const pr=ps.filter(p=>p.kind=='viewer'&&!p.isMe&&p.presence&&p.presence.kr);
@@ -255,21 +268,21 @@ function endRound(w){if(B.fin)return;B.fin=1;B.ph='end';B.rw=w;const my=B.my,min
  if(mine=='win')M.w[0]++;if(mine=='lose')M.w[1]++;M.k[0]+=kills;M.rw+=kills*10;S.k+=kills;S.m+=kills*10;save();updHud();
  B.msg=(mine=='win'?'Round vencido!':mine=='lose'?'Round perdido':'Round empatado')+(kills?' +'+kills:'');if(rank()!=before)toast('Rank '+rank()+': nova skin desbloqueada!');
  const m=M;setTimeout(()=>{if(CS=='fight'&&M===m)nextRound()},2800)}
-function nextRound(){if(M.rn==3||(M.rn==2&&M.w[0]!=M.w[1])){M.fin=1;M.res=M.w[0]>M.w[1]?'win':M.w[0]<M.w[1]?'lose':'draw';const b=M.res=='win'?50:M.res=='draw'?10:0;M.rw+=b;S.m+=b;save();CS='end';render()}else{M.rn++;startPlace()}}
+function nextRound(){if(M.rn==3||(M.rn==2&&M.w[0]!=M.w[1])){M.fin=1;M.res=M.w[0]>M.w[1]?'win':M.w[0]<M.w[1]?'lose':'draw';const b=M.res=='win'?50:M.res=='draw'?10:0;M.rw+=b;if(UID){window.krFirebase.completeMatch().then(player=>{S=player;M.rw=10;if(CS=='end')render()}).catch(error=>{console.error('Falha ao salvar recompensa da partida',error);toast(error.message||'Não foi possível salvar a recompensa')})}else{S.m+=b;save()}CS='end';render()}else{M.rn++;startPlace()}}
 
 // ---------- simulação ----------
 function spawnP(p){if(p.cap)p.cap.stun=0;p.hp=p.max;p.x=rnd(40,600);p.y=rnd(80,320);p.cap=null;p.t=0;p.bt=0;p.bi=0;p.idle=0;p.dead=0}
 const KB={boxer:330,jank:240,tsu:140,funcho:130,garry:430};
-function hit(s,t,d){if(s&&s.id=='tsu'&&t.id=='boxer')return;t.hp-=d;
+function hit(s,t,d){if(s&&C[s.id].skill=='area'&&t.id=='boxer')return;t.hp-=Math.max(1,d-(C[t.id].def||0));
  if(t.o){if(t.hp<=0&&t.cap){t.cap.stun=0;t.cap=null}return}
- if(t.hp<0)t.hp=0;if(t.id=='garry'&&t.hp>0&&t.hp<t.max/2)t.form=2;
+ if(t.hp<0)t.hp=0;if(C[t.id].skill=='transform'&&t.hp>0&&t.hp<t.max/2)t.form=2;
  if(s&&t.hp>0){const dx=t.x-s.x,dy=t.y-s.y,l=Math.hypot(dx,dy)||1,p=KB[s.id]||200;t.kx=dx/l*p;t.ky=dy/l*p;t.air0=t.air=.5+p/1000}}
 const mv=(u,dx,dy,s)=>{const d=Math.hypot(dx,dy)||1;u.x=Math.max(20,Math.min(620,u.x+dx/d*s));u.y=Math.max(75,Math.min(335,u.y+dy/d*s))};
 const alive=s=>B.u.filter(u=>u.side==s&&u.hp>0);
-function assign(){[0,1].forEach(s=>{const A=alive(s),E=alive(1-s),pr=[];A.forEach(u=>{u.tg=null;E.forEach(e=>{if(!(u.id=='tsu'&&e.id=='boxer'))pr.push([dist(u,e),u,e])})});pr.sort((a,b)=>a[0]-b[0]);
+function assign(){[0,1].forEach(s=>{const A=alive(s),E=alive(1-s),pr=[];A.forEach(u=>{u.tg=null;E.forEach(e=>{if(!(C[u.id].skill=='area'&&e.id=='boxer'))pr.push([dist(u,e),u,e])})});pr.sort((a,b)=>a[0]-b[0]);
  const ua=new Set(),ue=new Set();pr.forEach(([d,u,e])=>{if(!ua.has(u)&&!ue.has(e)){u.tg=e;ua.add(u);ue.add(e)}});pr.forEach(([d,u,e])=>{if(!ua.has(u)){u.tg=e;ua.add(u)}})})}
-function strike(u,t,c){u.cd=1;const dm=c.atk*mult(u.lv)*(u.bb&&u.bb.hp>0?2:1)*(u.form==2?1.3:1);hit(u,t,dm);B.fx.push({a:u,b:t,t:.15,c:u.id=='tsu'?'#ff7ad9':'#fff'});
- if(u.id=='tsu')B.u.forEach(o=>{if(o.side!=u.side&&o!==t&&o.hp>0&&dist(o,t)<45)hit(u,o,dm*.6)})}
+function strike(u,t,c){u.cd=Math.max(.2,+c.cooldown||1);const dm=c.atk*mult(u.lv)*(u.bb&&u.bb.hp>0?2:1)*(u.form==2?1.3:1);hit(u,t,dm);B.fx.push({a:u,b:t,t:.15,c:c.skill=='area'?'#ff7ad9':'#fff'});
+ if(c.skill=='area')B.u.forEach(o=>{if(o.side!=u.side&&o!==t&&o.hp>0&&dist(o,t)<45)hit(u,o,dm*.6)})}
 function step(dt){
  B.ban-=dt;
  if(B.ph=='place'){B.t-=dt;if(B.t<=0&&!B.rd)ready();if(B.rd&&B.net==1)checkHost();return}
@@ -293,8 +306,8 @@ function step(dt){
    if(u.x<-24||u.x>664){u.x=u.x<0?-24:664;u.kx*=-.5}if(u.y<55||u.y>355){u.y=u.y<200?55:355;u.ky*=-.5}return}
   if(u.stun>0){u.stun-=dt;return}
   const c=C[u.id],sp=c.spd*dt,tg=fight&&u.tg&&u.tg.hp>0?u.tg:null,pl=fight?B.p.find(p=>p.side!=u.side&&p.hp>0&&!p.gone&&dist(u,p)<c.rng+14):null;
-  if(u.id=='funcho'&&fight&&u.cd<=0){const h=all.filter(a=>a.side==u.side&&a.hp>0&&a.hp<a.max*.9&&dist(u,a)<150).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
-   if(h){h.hp=Math.min(h.max,h.hp+14*mult(u.lv));u.cd=1.6;B.fx.push({a:u,b:h,t:.3,c:'#2ecc71'});return}}
+  if(c.skill=='heal'&&fight&&u.cd<=0){const h=all.filter(a=>a.side==u.side&&a.hp>0&&a.hp<a.max*.9&&dist(u,a)<150).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+   if(h){h.hp=Math.min(h.max,h.hp+14*mult(u.lv));u.cd=Math.max(.2,+c.cooldown||1.6);B.fx.push({a:u,b:h,t:.3,c:'#2ecc71'});return}}
   const t=(pl&&(!tg||dist(u,tg)>c.rng))?pl:tg;
   if(!t){if(fight)B.sig=-1;const g=all.find(a=>a.side==u.side&&a.id=='garry');if(g&&u!==g&&dist(u,g)<150)mv(u,u.x-g.x,u.y-g.y,sp);return}
   if(dist(u,t)>c.rng)mv(u,t.x-u.x,t.y-u.y,sp);else if(u.cd<=0)strike(u,t,c)});
@@ -328,7 +341,7 @@ function tutPos(){let e=$('#tu'),k=$('#tk');
  if(!t||!t.getClientRects().length){e.style.display='none';return}
  const r=t.getBoundingClientRect(),dn=r.bottom<innerHeight-130;e.style.cssText=`display:block;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
  const a=e.querySelector('.arw'),l=e.querySelector('.lbl');a.textContent=dn?'👆':'👇';a.style.cssText=dn?'top:100%':'bottom:100%';l.textContent=TL[s[1]];l.style.cssText=dn?'top:calc(100% + 46px)':'bottom:calc(100% + 46px)'}
-function welcome(){modal('<h2>Bem-vindo ao King Ring</h2><p>Entre com sua conta para salvar na nuvem e entrar no ranking, ou jogue como convidado.</p><button onclick="login().then(tutStart)">Entrar com conta Claude</button><button class="alt" onclick="tutStart()">Jogar como convidado</button>')}
+function welcome(){modal('<h2>Bem-vindo ao King Ring</h2><p>Entre com Google para salvar seu progresso, ou jogue como convidado.</p><button onclick="modal();login()">Entrar com Google</button><button class="alt" onclick="tutStart()">Jogar como convidado</button>')}
 
 // ---------- arena 3D ----------
 let ren,scn,cam,fxg;
@@ -336,7 +349,7 @@ const MT=(c,m)=>new THREE.MeshLambertMaterial(m?{map:m}:{color:c});
 function tex(id,form,part){const h=part=='h',n=h?64:72,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.scale(4,4);noob(g,h?8:9,h?34:18,id,{form:form,s:1/(form==2?1.2:1)});return new THREE.CanvasTexture(c)}
 function mk3(id,f,sk){
  const gp=new THREE.Group(),mon=id=='garry'&&f==2,hf=id=='garry'&&f==1,Y=0xf5cd30,M=0x3b2a4a,PK=0xe88fb4;
- const tc={boxer:0xc0392b,jank:0x6b7280,tsu:0xf4f4f8,funcho:0x3f8f4a,garry:0x5b6a9a}[id];
+ const tc=parseInt((C[id].color||'#7b61a8').slice(1),16);
  const lc=mon?M:id=='tsu'?Y:0x2e8b57,ac=mon?M:Y,u={};
  const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o};
  const lb=(w,h,c,x,y)=>{const p=new THREE.Group();p.position.set(x,y,0);p.add(bx(w,h,w,MT(c),0,-h/2,0));gp.add(p);return p};
@@ -361,6 +374,8 @@ function init3d(){if(!window.THREE){ren=null;scn=null;cam=null;toast('Three.js i
  cam=new THREE.PerspectiveCamera(40,16/9,.1,100);cam.position.set(0,17,B.flip?-22:22);cam.lookAt(0,0,B.flip?-.5:.5);
  scn.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(6,14,10);scn.add(dl);
  const fl=(x,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(18,16),MT(c));m.rotation.x=-Math.PI/2;m.position.x=x;scn.add(m)};fl(-9,0x2c4a8a);fl(9,0x8a2c44);
+ const selected=(window.KR_GAME_CONFIG?.scenarios||[]).find(s=>s.id==window.KR_GAME_CONFIG?.settings?.selectedScenario);
+ if(selected){const image=document.createElement('canvas');image.width=selected.width;image.height=selected.height;const g=image.getContext('2d');selected.pixels.forEach((c,i)=>{if(c){g.fillStyle=c;g.fillRect(i%selected.width,Math.floor(i/selected.width),1,1)}});const texture=new THREE.CanvasTexture(image);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;const floor=new THREE.Mesh(new THREE.PlaneGeometry(18,16),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=.02;scn.add(floor)}
  const ln=new THREE.Mesh(new THREE.PlaneGeometry(.2,16),new THREE.MeshBasicMaterial({color:0xffffff}));ln.rotation.x=-Math.PI/2;ln.position.y=.01;scn.add(ln);
  const rc=[0xe63946,0xffffff,0x3a7bd5],rp=(w,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),MT(c));m.position.set(x,y,z);scn.add(m)};
  [.8,1.5,2.2].forEach((y,i)=>{rp(36,.12,0,y,-8,rc[i]);rp(36,.12,0,y,8,rc[i]);rp(.12,16,-18,y,0,rc[i]);rp(.12,16,18,y,0,rc[i])});
@@ -371,6 +386,8 @@ function draw2d(){
  const cv=$('#cv'),ctx=cv&&cv.getContext('2d');if(!ctx||!B)return;
  ctx.clearRect(0,0,640,360);ctx.fillStyle='#171b30';ctx.fillRect(0,0,640,360);
  ctx.fillStyle='#284879';ctx.fillRect(0,0,320,360);ctx.fillStyle='#7d293e';ctx.fillRect(320,0,320,360);
+ const selected=(window.KR_GAME_CONFIG?.scenarios||[]).find(s=>s.id==window.KR_GAME_CONFIG?.settings?.selectedScenario);
+ if(selected)selected.pixels.forEach((color,i)=>{if(color){ctx.fillStyle=color;ctx.fillRect((i%selected.width)*640/selected.width,Math.floor(i/selected.width)*360/selected.height,640/selected.width+1,360/selected.height+1)}});
  ctx.strokeStyle='#e63946';ctx.lineWidth=7;ctx.strokeRect(4,4,632,352);
  [40,75,110].forEach((y,i)=>{ctx.strokeStyle=['#e63946','#fff','#3a7bd5'][i];ctx.lineWidth=3;ctx.strokeRect(18,y,604,5)});
  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(320,12);ctx.lineTo(320,348);ctx.stroke();
@@ -378,7 +395,7 @@ function draw2d(){
   if(u.hp<=0||(B.ph=='place'&&u.side!=B.my))return;
   const x=u.x,y=u.y,hp=Math.max(0,Math.min(1,u.hp/u.max));
   ctx.fillStyle=u.side?'#ff9aa5':'#8fc1ff';ctx.fillRect(x-13,y-22,26,30);
-  ctx.fillStyle=u.id=='garry'?'#5b6a9a':u.id=='boxer'?'#c0392b':u.id=='tsu'?'#f4f4f8':u.id=='funcho'?'#3f8f4a':'#6b7280';
+  ctx.fillStyle=C[u.id].color||'#7b61a8';
   ctx.fillRect(x-12,y-19,24,16);ctx.fillStyle='#f5cd30';ctx.fillRect(x-9,y-31,18,14);
   ctx.fillStyle='#111';ctx.fillRect(x-5,y-25,3,3);ctx.fillRect(x+3,y-25,3,3);
   ctx.fillStyle='#171717';ctx.fillRect(x-18,y-39,36,5);ctx.fillStyle=hp>.5?'#2ecc71':hp>.25?'#f1c40f':'#e74c3c';ctx.fillRect(x-17,y-38,34*hp,3);
@@ -411,7 +428,8 @@ function loop(now){if(CS!='fight'||!B){LP=0;return}const dt=Math.min(.05,(now-la
  if(B.net==2){const pp=NET&&RM&&RM.peers().find(p=>p.peer==NET.peer);if(pp&&pp.presence)applySnap(pp.presence.snap);B.ban-=dt;if(B.ph=='place'){B.t-=dt;if(B.t<=0&&!B.rd)ready()}}
  else{step(dt);if(B.net==1)snapPub()}
  draw3d();requestAnimationFrame(loop)}
-window.addEventListener('error',e=>toast('Erro: '+e.message));render();if(!S.tut)welcome();initRoom();setInterval(tutPos,200);
+window.addEventListener('error',e=>toast('Erro: '+e.message));render();if(!S.tut)welcome();initRoom();loadGameConfig();setInterval(tutPos,200);
 </script>
+<script src="admin.js"></script>
 </body>
 </html>
