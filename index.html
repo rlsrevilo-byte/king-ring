@@ -94,7 +94,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.className='on';clearTime
 function updHud(){$('#hud').textContent='R$ '+S.m+' | '+rank()+' '+S.k+' elim.'}
 
 // ---------- desenho dos Noobs ----------
-const SPRITE_BASE=location.hostname=='htmlpreview.github.io'?'https://raw.githubusercontent.com/rlsrevilo-byte/king-ring/main/':'';
+const SPRITE_BASE=location.hostname=='htmlpreview.github.io'?'https://raw.githubusercontent.com/rlsrevilo-byte/king-ring/f728ede193fbfba1207cf13b64b56a51109f57d7/':'';
 const SPRITE_FILES={tsu:'assets/tsu.png',funcho:'assets/funcho.png',boxer:'assets/boxer.png',jank:'assets/jank.png',garry:'assets/garry.png','garry-monster':'assets/garry-monster.png'};
 const SPRITES={};
 for(const [name,path] of Object.entries(SPRITE_FILES)){const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{if(CS=='fight'&&B&&scn){clean3();B.u.forEach(u=>add3(u))}else if(tab=='team'||tab=='sk'||tab=='rng'||tab=='shop'||(tab=='col'&&CS!='fight'))render()};image.src=SPRITE_BASE+path;SPRITES[name]=image}
