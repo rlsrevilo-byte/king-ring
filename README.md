@@ -30,5 +30,6 @@ O repositório, sozinho, não contém um projeto Firebase. Para ativar login Goo
 - O documento público `game/public` guarda personagens, preços, chances, cenários e configurações. Somente a conta administradora pode alterá-lo.
 - O painel ADM oferece editor de cenários pixel art (lápis, borracha, preenchimento, desfazer/refazer, zoom e gravação), edição/criação de personagens, raridades, sorteios, loja e configurações da arena.
 - Configure o Firebase antes de usar login/ADM. Sem ele, o jogo permanece jogável como convidado e salva apenas no navegador.
+- O progresso também é salvo automaticamente no navegador e a aba **Salvar** permite baixar/restaurar um backup JSON. Esse salvamento local funciona sem Firebase, mas não sincroniza entre aparelhos; guarde o backup para transferir o progresso.
 
 **Repositório:** https://github.com/rlsrevilo-byte/king-ring
