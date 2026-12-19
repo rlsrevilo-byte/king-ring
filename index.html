@@ -94,62 +94,16 @@ function toast(t){const e=$('#toast');e.textContent=t;e.className='on';clearTime
 function updHud(){$('#hud').textContent='R$ '+S.m+' | '+rank()+' '+S.k+' elim.'}
 
 // ---------- desenho dos Noobs ----------
+const SPRITE_BASE=location.hostname=='htmlpreview.github.io'?'https://raw.githubusercontent.com/rlsrevilo-byte/king-ring/main/':'';
+const SPRITE_FILES={tsu:'assets/tsu.png',funcho:'assets/funcho.png',boxer:'assets/boxer.png',jank:'assets/jank.png',garry:'assets/garry.png','garry-monster':'assets/garry-monster.png'};
+const SPRITES={};
+for(const [name,path] of Object.entries(SPRITE_FILES)){const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{if(CS=='fight'&&B&&scn){clean3();B.u.forEach(u=>add3(u))}else if(tab=='team'||tab=='sk'||tab=='rng'||tab=='shop'||(tab=='col'&&CS!='fight'))render()};image.src=SPRITE_BASE+path;SPRITES[name]=image}
 function noob(g,x,y,id,o){
- o=o||{};const form=o.form||1,unit=(o.pixelSize||2)*(o.s||1)*(id=='jank'?1.2:1)*(id=='garry'&&form==2?1.12:1);
- const colors={ink:'#171525',hair:'#262333',skin:'#ffd638',white:'#f2efff',blue:'#173c9b',blue2:'#2765cb',pink:'#ef75bd',green:'#286b37',green2:'#478c37',leaf:'#61a832',brown:'#68412f',brown2:'#986342',red:'#d92732',red2:'#fa4050',shorts:'#20202a',gray:'#8589ad',gold:'#f3b92f',purple:'#862cf0',purple2:'#ca77ff',glow:'#f5eaff'};
- const p=(x0,y0,w,h,c)=>{g.fillStyle=colors[c]||c;g.fillRect(x0,y0,w,h)};
- const line=(points,c)=>{for(let i=1;i<points.length;i++){const [x0,y0]=points[i-1],[x1,y1]=points[i],dx=Math.sign(x1-x0),dy=Math.sign(y1-y0);let x=x0,y=y0;p(x,y,1,1,c);while(x!==x1||y!==y1){if(x!==x1)x+=dx;if(y!==y1)y+=dy;p(x,y,1,1,c)}}};
- g.save();g.translate(x-12*unit,y-30*unit);g.scale(unit,unit);
- if(id=='garry'&&form==2){
-  line([[5,7],[3,4],[1,2],[4,3],[6,1],[8,4],[11,2],[10,6]],'purple');
-  line([[18,8],[21,5],[23,2],[22,7],[24,9],[21,11]],'purple');
-  line([[3,15],[0,13],[2,17],[0,20],[4,20]],'purple2');
-  line([[21,15],[24,13],[22,17],[24,20],[20,20]],'purple2');
-  line([[5,22],[2,24],[6,24],[4,27],[8,26]],'purple');
-  line([[19,22],[22,24],[18,24],[20,27],[16,26]],'purple');
-  p(7,7,10,3,'hair');p(5,9,14,8,'hair');p(7,17,10,7,'hair');
-  p(8,10,8,5,'ink');p(9,11,2,1,'glow');p(14,11,2,1,'glow');
-  p(9,16,6,1,'purple2');p(8,18,2,5,'purple2');p(15,18,2,5,'purple2');
-  p(10,23,2,3,'purple2');p(14,23,2,3,'purple2');p(8,26,4,1,'purple');
-  p(14,26,4,1,'purple');line([[5,12],[3,15],[5,18]],'purple2');line([[18,12],[21,15],[19,18]],'purple2');
- }else if(id=='tsu'){
-  p(5,5,14,10,'hair');p(4,8,3,7,'hair');p(17,8,3,8,'hair');p(6,5,12,8,'blue');
-  p(7,8,10,7,'skin');p(7,7,4,4,'blue');p(12,7,4,5,'blue');p(9,10,1,2,'ink');p(14,10,1,2,'ink');p(11,13,3,1,'ink');
-  p(3,5,2,2,'pink');p(2,7,2,2,'pink');p(4,8,2,2,'pink');p(1,9,2,2,'pink');p(4,6,1,1,'white');
-  p(8,15,8,1,'skin');p(5,16,14,6,'white');p(10,16,4,3,'blue');p(11,18,2,2,'white');
-  p(4,17,3,5,'white');p(17,17,3,5,'white');p(4,20,2,3,'skin');p(18,20,2,3,'skin');
-  p(6,22,12,1,'blue');p(5,23,14,3,'blue');p(7,24,1,2,'blue2');p(11,24,1,2,'blue2');p(15,24,1,2,'blue2');
-  p(8,26,3,2,'skin');p(14,26,3,2,'skin');p(6,28,5,1,'ink');p(13,28,6,1,'ink');p(5,29,6,1,'white');p(13,29,7,1,'white');
- }else if(id=='funcho'){
-  p(5,4,14,8,'green');p(4,6,3,5,'green2');p(8,2,4,4,'leaf');p(12,1,4,5,'green2');p(16,3,4,5,'leaf');p(6,8,12,5,'skin');p(8,10,2,2,'ink');p(14,10,2,2,'ink');p(11,12,3,1,'ink');
-  p(5,14,14,9,'brown');p(4,15,16,2,'green');p(3,16,4,5,'green2');p(17,16,4,5,'green2');p(6,19,12,2,'gold');
-  p(7,17,2,3,'blue2');p(8,17,1,1,'white');p(14,17,2,3,'purple');p(15,17,1,1,'white');p(10,20,2,3,'red');
-  p(8,22,8,4,'green');p(6,24,5,3,'green2');p(13,24,5,3,'green2');p(5,27,6,2,'brown2');p(13,27,6,2,'brown2');p(4,29,8,1,'ink');p(12,29,8,1,'ink');
-  line([[5,17],[2,16],[1,13],[3,12]],'green');line([[19,17],[22,16],[23,13],[21,12]],'green');
-  p(2,11,3,2,'pink');p(3,10,1,1,'pink');p(3,13,1,1,'pink');p(1,12,1,1,'gold');p(4,12,1,1,'gold');
- }else if(id=='boxer'){
-  p(6,4,12,7,'hair');p(5,6,3,6,'hair');p(16,5,3,6,'hair');p(7,8,10,6,'skin');
-  p(8,5,10,4,'hair');p(9,7,3,3,'ink');p(14,7,3,3,'ink');p(8,10,3,1,'skin');p(15,10,2,1,'skin');
-  p(6,14,12,7,'red');p(5,15,3,5,'skin');p(16,15,3,5,'skin');p(4,17,4,4,'red');p(16,17,4,4,'red');
-  p(3,18,5,4,'red2');p(16,18,5,4,'red2');p(2,19,4,3,'red');p(18,19,4,3,'red');
-  p(7,21,10,2,'white');p(7,22,10,4,'shorts');p(8,24,3,3,'white');p(13,24,3,3,'white');
-  p(8,26,3,2,'skin');p(14,26,3,2,'skin');p(6,28,6,1,'red');p(13,28,6,1,'red');p(5,29,7,1,'white');p(12,29,8,1,'white');
- }else if(id=='jank'){
-  p(7,4,10,7,'hair');p(5,6,3,5,'hair');p(16,6,3,5,'hair');p(8,8,9,6,'skin');p(9,6,6,3,'hair');
-  p(9,10,2,2,'ink');p(14,10,2,2,'ink');p(11,13,3,1,'ink');
-  p(3,14,6,5,'gray');p(15,14,6,5,'gray');p(4,15,4,3,'blue2');p(16,15,4,3,'blue2');p(2,17,4,5,'gray');p(18,17,4,5,'gray');
-  p(6,15,12,9,'green');p(5,17,2,6,'green2');p(17,17,2,6,'green2');p(3,21,5,3,'skin');p(16,21,5,3,'skin');
-  p(9,21,6,2,'gold');p(8,22,8,3,'gold');p(10,22,4,1,'brown2');p(11,23,2,1,'brown2');p(11,22,2,2,'ink');
-  p(8,24,4,3,'green');p(13,24,4,3,'green');p(7,27,5,2,'gray');p(13,27,5,2,'gray');p(6,29,7,1,'ink');p(12,29,8,1,'ink');p(7,28,5,1,'white');p(13,28,5,1,'white');
- }else{
-  p(6,5,12,8,'hair');p(5,8,3,6,'hair');p(16,7,3,7,'hair');p(7,8,10,6,'skin');p(7,5,11,4,'hair');p(10,2,2,4,'hair');p(15,3,2,4,'hair');
-  p(8,10,2,2,'ink');p(14,10,2,2,'ink');p(11,13,3,1,'ink');p(6,14,12,10,'ink');p(4,16,3,6,'ink');p(17,16,3,6,'ink');
-  p(5,18,3,4,'skin');p(17,18,3,4,'skin');p(8,23,3,4,'ink');p(13,23,3,4,'ink');p(8,27,3,2,'gray');p(13,27,3,2,'gray');p(7,29,5,1,'white');p(12,29,6,1,'white');
-  p(15,11,2,2,'red');p(16,13,2,1,'red');line([[5,15],[2,12],[4,11]],'purple');line([[18,15],[21,12],[20,10]],'purple');
-  line([[7,25],[4,27],[5,29]],'purple');line([[17,24],[20,27],[19,29]],'purple');
- }
- g.restore()}
-function img(id,form){const c=document.createElement('canvas');c.width=64;c.height=84;noob(c.getContext('2d'),32,76,id,{form});return c.toDataURL()}
+ o=o||{};const form=o.form||1,name=id=='garry'&&form==2?'garry-monster':id,image=SPRITES[name];
+ if(!image||!image.complete||!image.naturalWidth)return;
+ const height=o.pixelSize?68*(o.pixelSize/2):id=='jank'?74:68,width=height*image.naturalWidth/image.naturalHeight;
+ g.save();g.imageSmoothingEnabled=false;g.drawImage(image,x-width/2,y-height,width,height);g.restore()}
+function img(id,form){const image=SPRITES[id=='garry'&&form==2?'garry-monster':id],c=document.createElement('canvas');c.width=64;c.height=84;if(image&&image.complete&&image.naturalWidth){const h=id=='jank'?72:68,w=h*image.naturalWidth/image.naturalHeight;c.getContext('2d').drawImage(image,(64-w)/2,76-h,w,h)}return c.toDataURL()}
 const row=l=>l.map(i=>'<img alt="" src="'+img(i)+'">').join('');
 
 // ---------- navegação ----------
@@ -385,25 +339,15 @@ function welcome(){modal('<h2>Bem-vindo ao King Ring</h2><p>Entre com Google par
 // ---------- arena 3D ----------
 let ren,scn,cam,fxg;
 const MT=(c,m)=>new THREE.MeshLambertMaterial(m?{map:m}:{color:c});
-function tex(id,form,part){const source=document.createElement('canvas');source.width=96;source.height=120;noob(source.getContext('2d'),48,120,id,{form:form,pixelSize:4});const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');if(part=='h')g.drawImage(source,0,0,96,64,0,0,72,72);else g.drawImage(source,0,52,96,68,0,0,72,72);const texture=new THREE.CanvasTexture(c);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;return texture}
 function mk3(id,f,sk){
- const gp=new THREE.Group(),mon=id=='garry'&&f==2,hf=id=='garry'&&f==1,Y=0xf5cd30,M=0x3b2a4a,PK=0xe88fb4;
- const tc=parseInt((C[id].color||'#7b61a8').slice(1),16);
- const lc=mon?M:id=='tsu'?Y:0x2e8b57,ac=mon?M:Y,u={};
- const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o};
- const lb=(w,h,c,x,y)=>{const p=new THREE.Group();p.position.set(x,y,0);p.add(bx(w,h,w,MT(c),0,-h/2,0));gp.add(p);return p};
- u.ll=lb(.65,1.4,lc,-.35,1.4);u.rl=lb(.65,1.4,hf?M:lc,.35,1.4);u.la=lb(.5,1.4,ac,-.95,2.8);u.ra=lb(.5,1.4,hf?M:ac,.95,2.8);
- const sd=mon?M:tc;
- gp.add(bx(1.4,1.4,.7,[MT(hf?M:sd),MT(sd),MT(sd),MT(sd),MT(0,tex(id,f,'t')),MT(sd)],0,2.1,0));
- const hc=mon?M:Y,hs=id=='tsu'?PK:hc;
- gp.add(bx(1.1,1.1,1.1,[MT(hf?M:hs),MT(hs),MT(hs),MT(hc),MT(0,tex(id,f,'h')),MT(hs)],0,3.35,0));
- if(id=='tsu'){gp.add(bx(.3,.7,.3,MT(PK),-.75,3.2,0));gp.add(bx(.3,.7,.3,MT(PK),.75,3.2,0))}
- if(id=='funcho')u.ra.add(bx(.58,.5,.58,MT(0x2ecc71),0,-.5,0));
- const sp=(x,y,r)=>{const o=new THREE.Mesh(new THREE.ConeGeometry(.22,.8,4),MT(0x1d1326));o.position.set(x,y,0);o.rotation.z=r;gp.add(o)};
- if(hf){sp(1.2,3.1,-.6);sp(.3,4.1,0)}
- if(mon){sp(-1.1,3.2,.6);sp(1.1,3.2,-.6);sp(-.3,4.1,0);sp(.3,4.3,0);sp(1.3,2.9,-.8);sp(-1.3,2.9,.8)}
- const sh=new THREE.Mesh(new THREE.CircleGeometry(.9,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;gp.add(sh);
- if(sk&&SK[sk]&&SK[sk].c)armor(gp,u,sk);if(mon)gp.scale.setScalar(1.25);if(id=='jank')gp.scale.multiplyScalar(1.2);gp.u=u;return gp}
+ const gp=new THREE.Group(),name=id=='garry'&&f==2?'garry-monster':id,image=SPRITES[name],height=id=='jank'?5.4:4.7;
+ const u={ll:{rotation:{}},rl:{rotation:{}},la:{rotation:{}},ra:{rotation:{}}};
+ if(image&&image.complete&&image.naturalWidth){
+  const texture=new THREE.Texture(image);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;texture.needsUpdate=true;
+  const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});
+  const sprite=new THREE.Sprite(material);sprite.scale.set(height*image.naturalWidth/image.naturalHeight,height,1);sprite.position.y=height/2;gp.add(sprite);
+ }
+ gp.u=u;return gp}
 function bars(c){const g=new THREE.Group(),a=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.22),new THREE.MeshBasicMaterial({color:0})),f=new THREE.PlaneGeometry(1.6,.14);f.translate(.8,0,0);const b=new THREE.Mesh(f,new THREE.MeshBasicMaterial({color:c}));b.position.set(-.8,0,.01);g.add(a,b);g.fg=b;return g}
 function add3(u){u.gf=u.form;u.gs=u.sk;u.g=mk3(u.id,u.form,u.sk);scn.add(u.g);u.hb=bars(u.side?0xe74c3c:0x3498db);scn.add(u.hb);
  u.lc=document.createElement('canvas');u.lc.width=256;u.lc.height=48;u.ls=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(u.lc),transparent:true,depthTest:false}));u.ls.scale.set(5,.94,1);scn.add(u.ls)}
