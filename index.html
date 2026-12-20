@@ -112,7 +112,7 @@ const row=l=>l.map(i=>'<img alt="" src="'+img(i)+'">').join('');
 const SK={base:{n:'Padrão'},bronze:{n:'Bronze',c:0xcd7f32,k:0},gold:{n:'Ouro',c:0xffd34d,k:25},diamond:{n:'Diamante',c:0x66e0ff,k:75},plat:{n:'Platina Cósmica',c:0x6a4cff,k:150}};
 let tab='col',CS='idle',spinning=0,B=null,M=null,last=0,LP=0,mySide=0,TU=null,PS='base',PU=null,pv=null;
 let RM=null,NET=null,MS='idle',OPP=null,MQ=0,FR=0,FM=0,IVN=0,INV=null,bt,ct,DB=null,UID=null,UNAME='Convidado';
-let ROOM_UID=null,ROOM_REF=null,ROOM_UNSUB=null,ROOM_INIT=null,ROOM_PRESENCE={},ROOM_WRITE=Promise.resolve();
+let ROOM_UID=null,ROOM_REF=null,ROOM_UNSUB=null,ROOM_INIT=null,ROOM_PRESENCE={},ROOM_WRITE=Promise.resolve(),ROOM_ERROR='';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rankOf=p=>{let r='Bronze';for(const k of RK)if(p>=k[1])r=k[0];return r};
 const nick=()=>((S.nick||UNAME)+'').slice(0,16)||'Jogador';
@@ -187,7 +187,7 @@ function vCol(){const v=$('#v');
  if(CS=='search'){v.innerHTML=`<h2>Procurando jogador...</h2><p class="mut">Buscando alguém realmente online. Se ninguém aparecer em poucos segundos, um BOT entra no lugar.</p><button class="alt" onclick="cancelS()">Cancelar</button>`;return}
  if(CS=='fr'){v.innerHTML=`<h2>Amistoso 1v1</h2><div id="frl"></div><button class="alt" onclick="cancelF()">Voltar</button>`;frList();return}
  v.innerHTML=`<h2>Coliseu</h2><p>Rank <b>${rank()}</b>, <b>${S.k}</b> eliminações</p><p>Apelido: <input id="nk" maxlength="16" placeholder="${esc(UNAME)}" value="${esc(S.nick||'')}" onchange="S.nick=this.value.slice(0,16);save();P({nm:nick()})" oninput="S.nick=this.value.slice(0,16)" style="font:inherit;padding:6px;border-radius:6px;border:2px solid var(--ln);background:var(--card);color:var(--tx)"></p><p class="mut" id="cnt"></p><button class="big" id="bn" onclick="normal()">Partida normal</button><button class="big" id="bf" onclick="friendly()">Amistoso 1v1</button><p class="mut">Cada partida tem 2 rounds (3 se empatar). Equipe: ${S.team.length} unidade(s).</p>`;paintN()}
-function paintN(){const c=$('#cnt'),f=$('#bf');if(!c)return;if(!RM){c.textContent='Conectando ao modo online...';if(f)f.disabled=true;return}
+function paintN(){const c=$('#cnt'),f=$('#bf');if(!c)return;if(!RM){c.textContent=ROOM_ERROR||'Conectando ao modo online...';if(f)f.disabled=false;return}
  if(f)f.disabled=false;
  c.textContent=RM.peers().filter(p=>p.kind=='viewer'&&!p.isMe&&p.presence&&p.presence.kr).length+' outro(s) jogador(es) online agora.'}
 function toMenu(){if(NET)return netOut();M=B=null;CS='idle';render()}
@@ -211,11 +211,12 @@ function normal(){if(!S.team.length)return toast('Monte sua equipe');
 function botMatch(){clearTimeout(bt);NET=null;MS='idle';newMatch({name:'BOT '+Math.floor(rnd(100,999)),bot:1})}
 
 // ---------- online: presença e pareamento ----------
-async function initRoom(){if(ROOM_INIT)return ROOM_INIT;ROOM_INIT=(async()=>{try{const online=await window.krFirebase.openOnline();if(ROOM_UID===online.uid&&RM)return;ROOM_UID=online.uid;DB=online.database;if(ROOM_UNSUB)ROOM_UNSUB();if(!UID&&!String(S.nick||'').trim()){S.nick='Jogador'+ROOM_UID.slice(-4);save()}ROOM_PRESENCE={kr:1,nm:nick(),st:'idle'};const ref=DB.collection('onlinePlayers').doc(ROOM_UID),records=new Map();ROOM_REF=ref;
+function roomErrorMessage(error){const code=String(error?.code||'');if(code=='auth/operation-not-allowed')return'No Firebase, habilite Authentication > Sign-in method > Anônimo.';if(code=='auth/unauthorized-domain')return'No Firebase, adicione htmlpreview.github.io em Authentication > Settings > Authorized domains.';if(code=='permission-denied'||code=='firestore/permission-denied')return'Publique firestore.rules no projeto git-hub-720ec.';if(code=='auth/network-request-failed'||code=='unavailable')return'Não foi possível conectar ao Firebase. Verifique a internet.';return'Falha no Firebase ('+(code||'sem código')+'). Confira o projeto git-hub-720ec e suas configurações.'}
+async function initRoom(){if(ROOM_INIT)return ROOM_INIT;ROOM_INIT=(async()=>{try{const online=await window.krFirebase.openOnline();if(ROOM_UID===online.uid&&RM)return;ROOM_UID=online.uid;DB=online.database;if(ROOM_UNSUB)ROOM_UNSUB();if(!UID&&!String(S.nick||'').trim()){S.nick='Jogador'+ROOM_UID.slice(-4);save()}ROOM_PRESENCE={kr:1,nm:nick(),st:'idle'};const ref=DB.collection('onlinePlayers').doc(ROOM_UID),records=new Map();ROOM_REF=ref;ROOM_ERROR='';
  RM={peers:()=>Array.from(records.values()).filter(p=>Date.now()-p.updatedAt<30000),presence:patch=>{ROOM_PRESENCE={...ROOM_PRESENCE,...patch,kr:1,nm:String(patch.nm||ROOM_PRESENCE.nm||nick()).slice(0,16)};const data={uid:ROOM_UID,name:ROOM_PRESENCE.nm,presence:ROOM_PRESENCE,updatedAt:Date.now()},write=()=>ref.set(data);ROOM_WRITE=ROOM_WRITE.then(write,write);return ROOM_WRITE},heartbeat:()=>RM.presence({})};
  await ref.set({uid:ROOM_UID,name:nick().slice(0,16),presence:ROOM_PRESENCE,updatedAt:Date.now()});
- ROOM_UNSUB=DB.collection('onlinePlayers').onSnapshot(snapshot=>{records.clear();snapshot.forEach(doc=>{const data=doc.data();if(!data||typeof data.updatedAt!='number'||Date.now()-data.updatedAt>=30000)return;records.set(doc.id,{peer:doc.id,kind:'viewer',isMe:doc.id==ROOM_UID,sameTab:doc.id==ROOM_UID,updatedAt:data.updatedAt,presence:data.presence||{kr:1,nm:data.name}})});onP()},error=>{console.error('Falha ao acompanhar jogadores online',error);RM=null;toast('Não foi possível acompanhar os jogadores online');paintN()});
- }catch(error){console.error('Falha ao iniciar o modo online',error);RM=null;paintN();toast('Ative o login anônimo e publique as regras do Firestore para usar o 1v1')}})();try{await ROOM_INIT}finally{ROOM_INIT=null}}
+ ROOM_UNSUB=DB.collection('onlinePlayers').onSnapshot(snapshot=>{records.clear();snapshot.forEach(doc=>{const data=doc.data();if(!data||typeof data.updatedAt!='number'||Date.now()-data.updatedAt>=30000)return;records.set(doc.id,{peer:doc.id,kind:'viewer',isMe:doc.id==ROOM_UID,sameTab:doc.id==ROOM_UID,updatedAt:data.updatedAt,presence:data.presence||{kr:1,nm:data.name}})});onP()},error=>{console.error('Falha ao acompanhar jogadores online',error);ROOM_ERROR=roomErrorMessage(error);RM=null;toast(ROOM_ERROR);paintN()});
+ }catch(error){console.error('Falha ao iniciar o modo online',error);ROOM_ERROR=roomErrorMessage(error);RM=null;paintN();toast(ROOM_ERROR)}})();try{await ROOM_INIT}finally{ROOM_INIT=null}}
 function startNet(o,mp){clearTimeout(bt);NET={peer:o.peer,role:mp.peer<o.peer?1:2,mn:0,gt:0,myrm:0};MS='in';FM=0;FR=0;P({st:'in',ito:null,inn:null});newMatch({name:String(o.presence.nm||'Rival').slice(0,16)})}
 function onP(){if(!RM)return;const ps=RM.peers(),mp=ps.find(p=>p.isMe&&p.sameTab);if(!mp)return;
  const pr=ps.filter(p=>p.kind=='viewer'&&!p.isMe&&p.presence&&p.presence.kr);
