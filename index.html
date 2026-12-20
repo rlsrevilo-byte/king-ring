@@ -65,15 +65,12 @@ nav button.on{color:var(--ac);background:var(--bg)}
 <main id="v"></main>
 <nav id="nav"></nav>
 <div id="toast"></div>
-<script>
-const LOCAL_ASSET_BASE=location.hostname=='htmlpreview.github.io'?'https://cdn.jsdelivr.net/gh/rlsrevilo-byte/king-ring@33420da74d6f1822bdc4098647a13fcf11bf010e/':'';
-document.write('<script src="'+LOCAL_ASSET_BASE+'firebase-config.js"><\/script>');
-</script>
+<script src="https://cdn.jsdelivr.net/gh/rlsrevilo-byte/king-ring@33420da74d6f1822bdc4098647a13fcf11bf010e/firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script>document.write('<script src="'+LOCAL_ASSET_BASE+'firebase-client.js"><\/script>');</script>
+<script src="https://cdn.jsdelivr.net/gh/rlsrevilo-byte/king-ring@33420da74d6f1822bdc4098647a13fcf11bf010e/firebase-client.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 let C={
@@ -431,6 +428,6 @@ function loop(now){if(CS!='fight'||!B){LP=0;return}const dt=Math.min(.05,(now-la
  draw3d();requestAnimationFrame(loop)}
 window.addEventListener('error',e=>toast('Erro: '+e.message));render();if(!S.tut)welcome();initRoom();loadGameConfig();setInterval(tutPos,200);setInterval(netTick,1000);setInterval(()=>{if(RM)RM.heartbeat().catch(error=>{console.error('Falha ao renovar presença online',error);toast('Conexão instável no modo online')})},8000);
 </script>
-<script>document.write('<script src="'+LOCAL_ASSET_BASE+'admin.js"><\/script>');</script>
+<script src="https://cdn.jsdelivr.net/gh/rlsrevilo-byte/king-ring@33420da74d6f1822bdc4098647a13fcf11bf010e/admin.js"></script>
 </body>
 </html>
