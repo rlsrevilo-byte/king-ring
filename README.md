@@ -9,7 +9,7 @@ O repositório, sozinho, não contém um projeto Firebase. Para ativar login Goo
 1. Crie um projeto no [Firebase Console](https://console.firebase.google.com/) e cadastre um app Web.
 2. Em **Authentication → Sign-in method**, habilite Google e **Anônimo**. Em **Authorized domains**, inclua o domínio que hospedará o jogo.
 3. Crie o banco Firestore em modo de produção.
-4. Copie a configuração do app Web para `firebase-config.js` (`apiKey`, `authDomain`, `projectId` e `appId`). Esses valores identificam o app; nunca coloque chaves privadas ou credenciais de serviço nesse arquivo.
+4. Copie a configuração do app Web para `window.KR_FIREBASE_CONFIG` no início de `index.html` (`apiKey`, `authDomain`, `projectId` e `appId`). Esses valores identificam o app; nunca coloque chaves privadas ou credenciais de serviço no cliente.
 5. Instale o Firebase CLI, selecione o projeto e publique:
 
    ```sh
